@@ -1,0 +1,28 @@
+meta {
+  name: UpdateStudent
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseurl}}/api/students/{{updateStudentId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "張小明（已更新）",
+    "age": 21,
+    "gpa": 4.0
+  }
+}
+
+vars:pre-request {
+  updateStudentId: 1
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

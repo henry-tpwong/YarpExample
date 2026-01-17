@@ -1,0 +1,15 @@
+headers {
+  x-api-version: new
+}
+
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgubXljb3JwLmxvY2FsIiwiYXVkIjoiYXBpOi8vbXljb3JwLWdhdGV3YXkiLCJzdWIiOiJ1c2VyLTEyMyIsImFkbWluIjp0cnVlLCJpYXQiOjE1MTYyMzkwMjIsImV4cCI6MzAxNzAyNjYwMH0.f-ojXDqoT3zI-0-15ISgQ_L8v8bVTEgOPQbjIl6SqHY
+}
+
+vars:pre-request {
+  baseurl: http://localhost:7000/gateway
+}

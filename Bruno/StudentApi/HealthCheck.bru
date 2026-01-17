@@ -1,0 +1,11 @@
+meta {
+  name: HealthCheck
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseurl}}/api/students/healthcheck
+  body: none
+  auth: none
+}

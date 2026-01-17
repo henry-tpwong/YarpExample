@@ -1,0 +1,16 @@
+meta {
+  name: GetCourseStatistics
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseurl}}/api/courses/stats/total
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

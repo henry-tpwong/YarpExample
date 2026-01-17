@@ -1,0 +1,20 @@
+meta {
+  name: DeleteStudent
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseurl}}/api/students/{{deleteStudentId}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  deleteStudentId: 3
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

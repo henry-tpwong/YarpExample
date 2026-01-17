@@ -1,0 +1,20 @@
+meta {
+  name: GetCoursesByDepartment
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseurl}}/api/courses/department/{{department}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  department: 電腦科學
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

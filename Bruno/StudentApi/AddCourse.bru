@@ -1,0 +1,26 @@
+meta {
+  name: AddCourse
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseurl}}/api/students/{{studentId}}/courses
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "courseName": "機器學習基礎"
+  }
+}
+
+vars:pre-request {
+  studentId: 2
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

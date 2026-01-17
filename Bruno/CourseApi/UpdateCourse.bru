@@ -1,0 +1,29 @@
+meta {
+  name: UpdateCourse
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseurl}}/api/courses/{{updateCourseId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "程式設計基礎 (進階版)",
+    "description": "學習程式設計基礎概念和C#語言，包含進階主題",
+    "maxStudents": 60,
+    "price": 16000
+  }
+}
+
+vars:pre-request {
+  updateCourseId: 1
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

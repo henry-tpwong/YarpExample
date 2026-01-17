@@ -1,0 +1,16 @@
+meta {
+  name: GetDepartmentStatistics
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseurl}}/api/courses/stats/department
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

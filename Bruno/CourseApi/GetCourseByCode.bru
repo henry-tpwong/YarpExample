@@ -1,0 +1,20 @@
+meta {
+  name: GetCourseByCode
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseurl}}/api/courses/code/{{courseCode}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  courseCode: CS101
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

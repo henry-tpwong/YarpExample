@@ -1,0 +1,26 @@
+meta {
+  name: DropStudent
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseurl}}/api/courses/{{courseId}}/drop
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "studentId": 1001
+  }
+}
+
+vars:pre-request {
+  courseId: 1
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

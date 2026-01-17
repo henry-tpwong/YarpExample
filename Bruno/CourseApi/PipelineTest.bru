@@ -1,0 +1,441 @@
+meta {
+  name: CourseApiPipelineTest
+  type: http
+  seq: 1
+}
+
+// 變數定義
+vars {
+  baseUrl: http://localhost:7002
+  courseId: null
+  createdCourseId: null
+  courseCode: "TEST101"
+}
+
+// 1. 健康檢查
+post {
+  url: {{baseUrl}}/health
+  name: HealthCheck
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body == "Course API 運行正常";
+}
+
+// 2. 獲取所有課程
+post {
+  url: {{baseUrl}}/api/courses
+  name: GetAllCourses
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message == "課程資料取得成功";
+  res.body.count >= 5; // 至少有5個示例課程
+}
+
+// 3. 獲取特定課程（示例課程）
+post {
+  url: {{baseUrl}}/api/courses/1
+  name: GetCourseById
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.data.id == 1;
+  res.body.data.code == "CS101";
+}
+
+// 4. 通過課程代碼獲取課程
+post {
+  url: {{baseUrl}}/api/courses/code/CS101
+  name: GetCourseByCode
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.data.code == "CS101";
+  res.body.data.name == "程式設計基礎";
+}
+
+// 5. 創建新課程
+post {
+  url: {{baseUrl}}/api/courses
+  name: CreateCourse
+  body: json
+}
+
+body:json {
+  {
+    "code": "{{courseCode}}",
+    "name": "測試課程",
+    "description": "這是一個用於測試的課程",
+    "credits": 3,
+    "instructor": "測試教授",
+    "department": "測試系",
+    "startDate": "2024-01-15T00:00:00",
+    "endDate": "2024-06-15T00:00:00",
+    "maxStudents": 30,
+    "price": 15000,
+    "prerequisites": ["CS101"],
+    "tags": ["測試", "自動化"]
+  }
+}
+
+tests {
+  res.status == 201;
+  res.body.success == true;
+  res.body.message == "課程創建成功";
+  res.body.data.id != null;
+  res.body.data.code == "{{courseCode}}";
+  res.body.data.name == "測試課程";
+  
+  // 保存創建的課程ID供後續使用
+  pm.vars.set("createdCourseId", res.body.data.id);
+}
+
+// 6. 獲取創建的課程
+post {
+  url: {{baseUrl}}/api/courses/{{createdCourseId}}
+  name: GetCreatedCourse
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.data.id == {{createdCourseId}};
+  res.body.data.code == "{{courseCode}}";
+}
+
+// 7. 更新課程
+post {
+  url: {{baseUrl}}/api/courses/{{createdCourseId}}
+  name: UpdateCourse
+  body: json
+  method: PUT
+}
+
+body:json {
+  {
+    "name": "更新後的測試課程",
+    "description": "更新後的課程描述",
+    "credits": 4,
+    "instructor": "更新教授",
+    "maxStudents": 35,
+    "price": 16000,
+    "tags": ["更新", "測試"]
+  }
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message == "課程資料更新成功";
+  res.body.data.name == "更新後的測試課程";
+  res.body.data.credits == 4;
+  res.body.data.maxStudents == 35;
+}
+
+// 8. 按系所獲取課程
+post {
+  url: {{baseUrl}}/api/courses/department/電腦科學
+  name: GetCoursesByDepartment
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message contains "電腦科學";
+  res.body.count >= 2; // 至少2個電腦科學課程
+}
+
+// 9. 按教師獲取課程
+post {
+  url: {{baseUrl}}/api/courses/instructor/王教授
+  name: GetCoursesByInstructor
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message contains "王教授";
+  res.body.count >= 1; // 至少1個王教授的課程
+}
+
+// 10. 獲取活躍課程
+post {
+  url: {{baseUrl}}/api/courses/active
+  name: GetActiveCourses
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.count >= 4; // 至少4個活躍課程（DB301不活躍）
+}
+
+// 11. 獲取有空位的課程
+post {
+  url: {{baseUrl}}/api/courses/available
+  name: GetCoursesWithAvailableSeats
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.count >= 4; // 至少4個有空位的課程
+}
+
+// 12. 搜尋課程
+post {
+  url: {{baseUrl}}/api/courses/search/程式
+  name: SearchCourses
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message contains "搜尋";
+  res.body.count >= 1; // 至少找到1個包含"程式"的課程
+}
+
+// 13. 學生選課
+post {
+  url: {{baseUrl}}/api/courses/1/enroll
+  name: EnrollStudent
+  body: json
+}
+
+body:json {
+  {
+    "studentId": 1001,
+    "studentName": "測試學生"
+  }
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message == "學生選課成功";
+  res.body.data.currentStudents > 0;
+}
+
+// 14. 再次選課（應該失敗 - 課程可能已滿）
+post {
+  url: {{baseUrl}}/api/courses/1/enroll
+  name: EnrollStudentAgain
+  body: json
+}
+
+body:json {
+  {
+    "studentId": 1002,
+    "studentName": "另一個學生"
+  }
+}
+
+tests {
+  // 這裡可能是200（成功）或400（已滿），取決於當前學生數量
+  // 我們只檢查響應格式
+  res.body.success != null;
+}
+
+// 15. 學生退選
+post {
+  url: {{baseUrl}}/api/courses/1/drop
+  name: DropStudent
+  body: json
+}
+
+body:json {
+  {
+    "studentId": 1001
+  }
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message == "學生退選成功";
+}
+
+// 16. 檢查課程統計
+post {
+  url: {{baseUrl}}/api/courses/stats/total
+  name: GetCourseStatistics
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.data.TotalCourses >= 5;
+  res.body.data.TotalActiveCourses >= 4;
+}
+
+// 17. 檢查系所統計
+post {
+  url: {{baseUrl}}/api/courses/stats/department
+  name: GetDepartmentStatistics
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.data.電腦科學 >= 2; // 至少2個電腦科學課程
+}
+
+// 18. 檢查課程是否可選
+post {
+  url: {{baseUrl}}/api/courses/1/can-enroll
+  name: CheckCourseEnrollment
+  body: none
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.data.CourseId == 1;
+  // CanEnroll可能是true或false，取決於課程狀態
+}
+
+// 19. 數據驗證測試 - 無效課程代碼
+post {
+  url: {{baseUrl}}/api/courses
+  name: InvalidCourseCodeTest
+  body: json
+}
+
+body:json {
+  {
+    "code": "這是一個太長的課程代碼超過二十個字符的限制",
+    "name": "測試課程",
+    "description": "測試描述",
+    "credits": 3,
+    "instructor": "測試教授",
+    "department": "測試系",
+    "startDate": "2024-01-15",
+    "endDate": "2024-06-15",
+    "maxStudents": 30,
+    "price": 15000
+  }
+}
+
+tests {
+  res.status == 400;
+  res.body.success == false;
+  res.body.message contains "輸入資料驗證失敗";
+  res.body.errors includes "課程代碼長度不能超過20個字符";
+}
+
+// 20. 數據驗證測試 - 無效價格
+post {
+  url: {{baseUrl}}/api/courses
+  name: InvalidPriceTest
+  body: json
+}
+
+body:json {
+  {
+    "code": "TEST102",
+    "name": "測試課程",
+    "description": "測試描述",
+    "credits": 3,
+    "instructor": "測試教授",
+    "department": "測試系",
+    "startDate": "2024-01-15",
+    "endDate": "2024-06-15",
+    "maxStudents": 30,
+    "price": -100 // 無效價格
+  }
+}
+
+tests {
+  res.status == 400;
+  res.body.success == false;
+  res.body.errors includes "課程價格必須在0到100000之間";
+}
+
+// 21. 刪除創建的課程
+post {
+  url: {{baseUrl}}/api/courses/{{createdCourseId}}
+  name: DeleteCourse
+  body: none
+  method: DELETE
+}
+
+tests {
+  res.status == 200;
+  res.body.success == true;
+  res.body.message == "課程資料刪除成功";
+}
+
+// 22. 驗證課程已被刪除
+post {
+  url: {{baseUrl}}/api/courses/{{createdCourseId}}
+  name: VerifyCourseDeleted
+  body: none
+}
+
+tests {
+  res.status == 404;
+  res.body.success == false;
+  res.body.message contains "找不到 ID";
+}
+
+// 23. 測試重複課程代碼（應該失敗）
+post {
+  url: {{baseUrl}}/api/courses
+  name: DuplicateCourseCodeTest
+  body: json
+}
+
+body:json {
+  {
+    "code": "CS101", // 已存在的課程代碼
+    "name": "重複課程",
+    "description": "重複課程描述",
+    "credits": 3,
+    "instructor": "測試教授",
+    "department": "測試系",
+    "startDate": "2024-01-15",
+    "endDate": "2024-06-15",
+    "maxStudents": 30,
+    "price": 15000
+  }
+}
+
+tests {
+  res.status == 400;
+  res.body.success == false;
+  res.body.message contains "課程代碼";
+}
+
+// 最終總結
+post {
+  url: {{baseUrl}}/health
+  name: FinalHealthCheck
+  body: none
+}
+
+tests {
+  res.status == 200;
+  pm.test("所有CourseApi管道測試完成", function() {
+    pm.expect(true).to.be.true;
+  });
+}

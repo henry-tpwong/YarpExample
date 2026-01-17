@@ -1,0 +1,20 @@
+meta {
+  name: GetCourseById
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseurl}}/api/courses/{{courseId}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  courseId: 1
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

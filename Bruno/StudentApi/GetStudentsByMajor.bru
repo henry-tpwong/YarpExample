@@ -1,0 +1,20 @@
+meta {
+  name: GetStudentsByMajor
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseurl}}/api/students/by-major/{{major}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  major: 電腦科學
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

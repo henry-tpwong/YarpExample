@@ -1,0 +1,40 @@
+meta {
+  name: CreateCourse
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseurl}}/api/courses
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "code": "CS301",
+    "name": "雲端計算基礎",
+    "description": "學習雲端計算的基本概念和服務",
+    "credits": 3,
+    "instructor": "吳教授",
+    "department": "電腦科學",
+    "startDate": "2024-01-15",
+    "endDate": "2024-06-15",
+    "maxStudents": 40,
+    "price": 17000,
+    "prerequisites": [
+      "CS101",
+      "CS201"
+    ],
+    "tags": [
+      "雲端",
+      "AWS",
+      "Azure"
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

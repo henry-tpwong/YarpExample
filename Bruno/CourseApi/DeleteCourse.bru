@@ -1,0 +1,20 @@
+meta {
+  name: DeleteCourse
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseurl}}/api/courses/{{deleteCourseId}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  deleteCourseId: 2
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

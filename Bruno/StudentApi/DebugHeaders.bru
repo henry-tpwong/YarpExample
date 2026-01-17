@@ -1,0 +1,20 @@
+meta {
+  name: DebugHeaders
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseurl}}/api/students/debug/headers
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  minGPA: 3.5
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

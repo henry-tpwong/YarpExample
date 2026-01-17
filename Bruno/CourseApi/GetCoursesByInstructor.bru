@@ -1,0 +1,20 @@
+meta {
+  name: GetCoursesByInstructor
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseurl}}/api/courses/instructor/{{instructor}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  instructor: 王教授
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
